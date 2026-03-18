@@ -1,0 +1,23 @@
+{
+  "manifest_version": 2,
+  "name": "MovieSync",
+  "version": "0.0.1",
+  "description": "Syncs your movie watching experience with your friends.",
+  "icons": {
+    "48": "icons/border-48.png"
+  },
+  "permissions": [
+    "activeTab"
+  ],
+  "browser_action": {
+    "default_icon": "icons/border-48.png",
+    "default_title": "MovieSync",
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.hotstar.com/*"],
+      "js": ["content_scripts/movieSync.js"]
+    }
+  ]
+}

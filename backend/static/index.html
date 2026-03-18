@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<video id="video" width="600" controls>
+  <source src="movie.mp4" type="video/mp4">
+</video>
+
+<script>
+const ws = new WebSocket("ws://localhost:8080/ws");
+const video = document.getElementById("video");
+
+const clientId = Math.random().toString(36).substring(2, 10);
+
+let controllerId = null;
+let isRemoteUpdate = false;
+
+
+// =======================
+// SEND CONTROL EVENTS
+// =======================
+
+function becomeController(action) {
+  controllerId = clientId;
+
+  ws.send(JSON.stringify({
+    type: "control",
+    action: action,
+    time: video.currentTime,
+    paused: video.paused,
+    controller: clientId
+  }));
+
+  console.log("🎮 I am controller:", action);
+}
+
+video.addEventListener("play", () => {
+  if (isRemoteUpdate) return;
+  becomeController("play");
+});
+
+video.addEventListener("pause", () => {
+  if (isRemoteUpdate) return;
+  becomeController("pause");
+});
+
+video.addEventListener("seeked", () => {
+  if (isRemoteUpdate) return;
+  becomeController("seek");
+});
+
+
+// =======================
+// RECEIVE EVENTS
+// =======================
+
+ws.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+
+  if (data.type === "control") {
+
+    controllerId = data.controller;
+
+    if (controllerId === clientId) return;
+
+    console.log("📥 Received control:", data.action);
+
+    isRemoteUpdate = true;
+
+    const drift = Math.abs(video.currentTime - data.time);
+
+    if (drift > 0.3) {
+      video.currentTime = data.time;
+    }
+
+    if (data.paused) {
+      video.pause();
+    } else {
+      video.play().catch(() => {});
+    }
+
+    setTimeout(() => {
+      isRemoteUpdate = false;
+    }, 150); // increased safety window
+  }
+
+
+  if (data.type === "sync-check") {
+
+    if (data.controller !== clientId) {
+
+      const drift = Math.abs(video.currentTime - data.time);
+
+      if (drift > 0.7) {
+        console.log("⚠ Drift detected:", drift);
+        video.currentTime = data.time;
+      }
+
+      // also correct paused state
+      if (data.paused !== video.paused) {
+        if (data.paused) {
+          video.pause();
+        } else {
+          video.play().catch(() => {});
+        }
+      }
+    }
+  }
+};
+
+
+// =======================
+// DRIFT CHECK EVERY 5s
+// =======================
+
+setInterval(() => {
+
+  if (controllerId === clientId) {
+
+    ws.send(JSON.stringify({
+      type: "sync-check",
+      time: video.currentTime,
+      paused: video.paused,
+      controller: clientId
+    }));
+
+    console.log("📡 Sync heartbeat");
+  }
+
+}, 5000);
+
+</script>
+</body>
+</html>

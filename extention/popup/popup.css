@@ -1,0 +1,62 @@
+html, body {
+  width: 220px;
+  margin: 0;
+  padding: 10px;
+  font-family: Arial, sans-serif;
+  background: #111;
+  color: white;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+h2 {
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+}
+
+.status {
+  padding: 6px;
+  text-align: center;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.status.connected {
+  background: #1f7a1f;
+}
+
+.status.disconnected {
+  background: #7a1f1f;
+}
+
+.client-id {
+  font-size: 12px;
+  text-align: center;
+  opacity: 0.8;
+}
+
+button {
+  padding: 6px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  background: #333;
+  color: white;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #555;
+}
+
+button:disabled {
+  background: #222;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
